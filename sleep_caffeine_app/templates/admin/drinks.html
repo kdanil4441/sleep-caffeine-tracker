@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Админка — Справочник напитков{% endblock %}
+{% block content %}
+<h1>Админ-панель</h1>
+{% if msg %}<div class="alert alert-success">{{ msg }}</div>{% endif %}
+{% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+<div class="grid-3" style="margin-bottom: 18px;">
+    <div class="card"><h3>Пользователей</h3><div class="metric">{{ stats.users_count }}</div></div>
+    <div class="card"><h3>Записей сна</h3><div class="metric">{{ stats.sleep_logs_count }}</div></div>
+    <div class="card"><h3>Записей кофеина</h3><div class="metric">{{ stats.caffeine_logs_count }}</div></div>
+</div>
+<section class="card" style="margin-bottom: 18px;">
+    <h2>Новый напиток</h2>
+    <form method="post" action="/admin/drinks/new" class="form-grid">
+        <label>Название <input type="text" name="name" required></label>
+        <label>Категория
+            <select name="category" required>
+                <option value="кофе">кофе</option><option value="чай">чай</option>
+                <option value="энергетик">энергетик</option><option value="газировка">газировка</option><option value="другое">другое</option>
+            </select>
+        </label>
+        <label>Кофеин (мг) <input type="number" name="default_caffeine_mg" min="1" max="1000" required></label>
+        <label>Объём (мл) <input type="number" name="volume_ml" min="1" max="2000" value="250" required></label>
+        <button type="submit" class="btn btn-primary">Добавить</button>
+    </form>
+</section>
+<table class="data-table">
+    <thead><tr><th>Название</th><th>Категория</th><th>Кофеин</th><th>Объём</th><th></th></tr></thead>
+    <tbody>
+        {% for d in drinks %}
+        <tr>
+            <td>{{ d.name }}</td><td>{{ d.category }}</td><td>{{ d.default_caffeine_mg }} мг</td><td>{{ d.volume_ml }} мл</td>
+            <td><form action="/admin/drinks/{{ d.id }}/delete" method="post" class="inline-form"><button class="btn btn-danger btn-sm" type="submit">Удалить</button></form></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Сон и кофеин{% endblock %}</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <a class="brand" href="/">Сон и кофеин</a>
+            {% if user %}
+            <nav class="nav">
+                <a href="/">Главная страница</a>
+                <a href="/sleep/">Сон</a>
+                <a href="/caffeine">Кофеин</a>
+                {% if user.role == "admin" %}
+                <a href="/etl">ETL</a>
+                <a href="/admin/drinks">Админка</a>
+                {% endif %}
+                <form action="/api/logout" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-secondary btn-sm">Выйти ({{ user.username }})</button>
+                </form>
+            </nav>
+            {% endif %}
+        </div>
+    </header>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

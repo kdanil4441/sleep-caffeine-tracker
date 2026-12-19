@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Главная страница — Сон и кофеин{% endblock %}
+{% block content %}
+<div class="grid-2">
+    <section class="card">
+        <h2>Баланс сна за неделю</h2>
+        <div class="metric">{% if debt.debt_hours > 0 %}+{{ debt.debt_hours }} ч{% else %}{{ debt.debt_hours }} ч{% endif %}</div>
+        <span class="badge {{ debt.status_class }}">{{ debt.status_label }}</span>
+        <p class="muted">Записано дней: {{ debt.days_logged }} из 7 (пропущено: {{ debt.days_missing }}).</p>
+    </section>
+    <section class="card">
+        <h2>Кофеин к моменту сна</h2>
+        <div class="metric" id="caffeine-remaining">{{ remaining_mg }} мг</div>
+        <span class="badge {{ caf_class }}" id="caffeine-status">{{ caf_label }}</span>
+        <p class="muted">Сегодня выпито: <strong id="caffeine-total">{{ today_total_mg }} мг</strong></p>
+        <div class="quick-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="quickAdd(80, null)">+ Эспрессо (80 мг)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="quickAdd(150, null)">+ Энергетик (150 мг)</button>
+        </div>
+        <div id="fetch-msg" class="alert alert-success" style="display:none; margin-top: 10px;"></div>
+    </section>
+</div>
+
+<section class="card" style="margin-top: 18px;">
+    <h2>Ваш сон в цифрах</h2>
+    <table class="data-table">
+        <thead><tr><th>Показатель</th><th>Среднее</th><th>Максимум</th><th>Минимум</th></tr></thead>
+        <tbody>
+            {% for row in stats %}
+            <tr>
+                <td>{{ row.metric }}</td>
+                <td>{{ row.avg | round(1) if row.avg is not none else "—" }}</td>
+                <td>{{ row.max if row.max is not none else "—" }}</td>
+                <td>{{ row.min if row.min is not none else "—" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+<div class="grid-2" style="margin-top: 18px;">
+    <section class="card">
+        <div class="card-header"><h2>Выпито сегодня</h2><a href="/caffeine">Весь журнал →</a></div>
+        <table class="data-table">
+            <thead><tr><th>Время</th><th>Доза</th></tr></thead>
+            <tbody id="today-caffeine-body">
+                {% for log in today_caffeine %}
+                <tr><td>{{ log.consumed_at.strftime("%H:%M") }}</td><td>{{ log.caffeine_mg }} мг</td></tr>
+                {% else %}
+                <tr id="empty-caf-row"><td colspan="2" class="muted">Сегодня записей нет</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    <section class="card">
+        <div class="card-header"><h2>Недавний сон</h2><a href="/sleep/">Все записи →</a></div>
+        <table class="data-table">
+            <thead><tr><th>Подъём</th><th>Качество</th><th>Энергия</th></tr></thead>
+            <tbody>
+                {% for log in recent_sleep %}
+                <tr><td>{{ log.sleep_end.strftime("%d.%m %H:%M") }}</td><td>{{ log.quality }}/5</td><td>{{ log.energy_day }}/5</td></tr>
+                {% else %}
+                <tr><td colspan="3" class="muted">Записей сна пока нет</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+</div>
+
+<script>
+async function quickAdd(mg, drinkId) {
+    const res = await fetch("/api/caffeine/quick", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ caffeine_mg: mg, drink_id: drinkId })
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    document.getElementById("caffeine-remaining").textContent = data.remaining_mg + " мг";
+    document.getElementById("caffeine-total").textContent = data.today_total_mg + " мг";
+    const badge = document.getElementById("caffeine-status");
+    badge.textContent = data.status_label;
+    badge.className = "badge " + data.status_class;
+    const emptyRow = document.getElementById("empty-caf-row");
+    if (emptyRow) emptyRow.remove();
+    const tbody = document.getElementById("today-caffeine-body");
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${data.added_time}</td><td>${data.added_mg} мг</td>`;
+    tbody.prepend(tr);
+    const box = document.getElementById("fetch-msg");
+    box.textContent = `Добавлено: ${data.added_mg} мг (без перезагрузки).`;
+    box.style.display = "block";
+}
+</script>
+{% endblock %}

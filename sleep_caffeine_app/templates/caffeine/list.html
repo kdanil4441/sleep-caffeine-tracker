@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Кофеин — Сон и кофеин{% endblock %}
+{% block content %}
+<h1>Журнал кофеина</h1>
+{% set messages = {"added": "Запись добавлена", "deleted": "Запись удалена"} %}
+{% if msg %}<div class="alert alert-success">{{ messages.get(msg, msg) }}</div>{% endif %}
+{% if error %}<div class="alert alert-error">{% if error == "validation" %}Проверьте введённые данные{% else %}{{ error }}{% endif %}</div>{% endif %}
+<section class="card" style="margin-bottom: 18px;">
+    <h2>Добавить напиток</h2>
+    <form method="post" action="/caffeine/new" class="form-grid">
+        <label>Справочник
+            <select name="drink_id">
+                <option value="">— свой вариант —</option>
+                {% for d in drinks %}
+                <option value="{{ d.id }}">{{ d.name }} ({{ d.default_caffeine_mg }} мг)</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Время <input type="datetime-local" name="consumed_at" required></label>
+        <label>Кофеин (мг) <input type="number" name="caffeine_mg" min="1" max="1000" value="80" required></label>
+        <label>Заметка <input type="text" name="note"></label>
+        <button type="submit" class="btn btn-primary">Добавить</button>
+    </form>
+</section>
+<table class="data-table">
+    <thead><tr><th>Время</th><th>Кофеин</th><th>Заметка</th><th></th></tr></thead>
+    <tbody>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.consumed_at.strftime("%d.%m.%Y %H:%M") }}</td>
+            <td>{{ log.caffeine_mg }} мг</td>
+            <td>{{ log.note or "—" }}</td>
+            <td><form action="/caffeine/{{ log.id }}/delete" method="post" class="inline-form"><button class="btn btn-danger btn-sm" type="submit">Удалить</button></form></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="muted">Записей пока нет</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

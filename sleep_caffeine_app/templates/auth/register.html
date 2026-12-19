@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — Сон и кофеин{% endblock %}
+{% block content %}
+<div class="auth-card">
+    <h1>Регистрация</h1>
+    {% if error == "exists" %}
+    <div class="alert alert-error">Такой email уже зарегистрирован.</div>
+    {% elif error == "validation" %}
+    <div class="alert alert-error">Проверьте поля формы.</div>
+    {% endif %}
+    <form method="post" action="/register" class="form-stack">
+        <label>Email <input type="email" name="email" required></label>
+        <label>Имя <input type="text" name="username" required minlength="2"></label>
+        <label>Пароль <input type="password" name="password" required minlength="6"></label>
+        <label>Норма сна (ч) <input type="number" step="0.5" min="4" max="12" name="target_sleep_hours" value="8.0" required></label>
+        <label>Отбой <input type="time" name="target_bedtime" value="23:30" required></label>
+        <button type="submit" class="btn btn-primary">Создать аккаунт</button>
+    </form>
+    <p class="muted">Уже есть аккаунт? <a href="/login">Войти</a></p>
+</div>
+{% endblock %}

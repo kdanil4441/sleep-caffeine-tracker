@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Запись сна{% endblock %}
+{% block content %}
+<div class="auth-card">
+    <h1>{% if log %}Редактировать запись сна{% else %}Новая запись сна{% endif %}</h1>
+    <form method="post" action="{{ action }}" class="form-stack">
+        <label>Засыпание <input type="datetime-local" name="sleep_start" required value="{% if log %}{{ log.sleep_start.strftime('%Y-%m-%dT%H:%M') }}{% endif %}"></label>
+        <label>Подъём <input type="datetime-local" name="sleep_end" required value="{% if log %}{{ log.sleep_end.strftime('%Y-%m-%dT%H:%M') }}{% endif %}"></label>
+        <label>Качество (1–5) <input type="number" name="quality" min="1" max="5" required value="{% if log %}{{ log.quality }}{% else %}4{% endif %}"></label>
+        <label>Энергия (1–5) <input type="number" name="energy_day" min="1" max="5" required value="{% if log %}{{ log.energy_day }}{% else %}4{% endif %}"></label>
+        <label>Заметка <textarea name="note" rows="3">{% if log %}{{ log.note }}{% endif %}</textarea></label>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+    </form>
+</div>
+{% endblock %}

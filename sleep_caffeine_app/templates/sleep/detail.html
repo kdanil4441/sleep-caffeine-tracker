@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Запись сна #{{ log.id }}{% endblock %}
+{% block content %}
+<div class="card">
+    <h1>Запись сна #{{ log.id }}</h1>
+    <p><strong>Засыпание:</strong> {{ log.sleep_start.strftime("%d.%m.%Y %H:%M") }}</p>
+    <p><strong>Подъём:</strong> {{ log.sleep_end.strftime("%d.%m.%Y %H:%M") }}</p>
+    <p><strong>Длительность:</strong> {{ duration }} ч</p>
+    <p><strong>Качество:</strong> {{ log.quality }}/5 · <strong>Энергия:</strong> {{ log.energy_day }}/5</p>
+    <p><strong>Заметка:</strong> {{ log.note or "—" }}</p>
+    <div class="quick-actions">
+        {% if user.role in ("moderator", "admin") %}
+        <a href="/sleep/{{ log.id }}/edit" class="btn btn-primary">Редактировать</a>
+        {% endif %}
+        <a href="/sleep/" class="btn btn-secondary">← Назад</a>
+    </div>
+</div>
+{% endblock %}
